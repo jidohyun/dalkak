@@ -1,0 +1,103 @@
+goal: >
+  Google Whisk를 클론·확장한 독립 웹 서비스 'whisky'를 구축한다.
+  Subject/Scene/Style 이미지를 입력받아 Gemini로 캡션을 생성하고,
+  FLUX로 검열이 느슨한 AI 이미지를 생성한다.
+  여러 조합을 동시에 입력하여 각각 다른 이미지를 생성하는 배치 생성 기능이 핵심 차별점이다.
+
+constraints:
+  - Next.js (React) 프론트엔드
+  - Node.js (Express 또는 Fastify) 백엔드
+  - SQLite (Turso) 데이터베이스
+  - Vercel 배포
+  - Google Gemini API (AI Studio Key)로 캡션/프롬프트 생성
+  - FLUX (Replicate 또는 fal.ai)로 이미지 생성
+  - 로그인/인증 없음 (누구나 접속 즉시 사용)
+  - 선생님 익스텐션과 통합 없음 (완전 독립 서비스)
+  - SaaS 제품급 디자인 (Whisk 참고 + 독자적 터치)
+  - 1인 개발 (AI 보조)
+
+acceptance_criteria:
+  - Subject(주체) 이미지 업로드 및 캡션 자동 생성
+  - Scene(장면) 이미지 업로드 및 캡션 자동 생성
+  - Style(스타일) 이미지 업로드 및 캡션 자동 생성
+  - 입력된 Subject/Scene/Style 조합으로 FLUX를 통해 이미지 생성
+  - 생성된 이미지 다운로드 기능
+  - 이미지 클릭 시 해당 이미지의 프롬프트 표시
+  - 여러 조합 동시 입력 → 각각 다른 이미지 배치 생성
+  - 생성 히스토리 DB 저장 및 조회
+  - Whisk 수준의 제품급 UI/UX
+
+ontology_schema:
+  name: WhiskyImageGenerator
+  description: AI 이미지 생성 서비스의 도메인 모델
+  fields:
+    - name: generation
+      type: object
+      description: 하나의 이미지 생성 요청 및 결과
+    - name: subjectImage
+      type: string
+      description: Subject 입력 이미지 URL/base64
+    - name: sceneImage
+      type: string
+      description: Scene 입력 이미지 URL/base64
+    - name: styleImage
+      type: string
+      description: Style 입력 이미지 URL/base64
+    - name: subjectCaption
+      type: string
+      description: Gemini가 생성한 Subject 캡션
+    - name: sceneCaption
+      type: string
+      description: Gemini가 생성한 Scene 캡션
+    - name: styleCaption
+      type: string
+      description: Gemini가 생성한 Style 캡션
+    - name: mergedPrompt
+      type: string
+      description: 최종 결합된 이미지 생성 프롬프트
+    - name: generatedImageUrl
+      type: string
+      description: FLUX가 생성한 결과 이미지 URL
+    - name: batchRequest
+      type: array
+      description: 여러 조합의 배치 생성 요청 목록
+    - name: history
+      type: array
+      description: 사용자별 생성 히스토리 목록
+    - name: createdAt
+      type: string
+      description: 생성 시각 (ISO 8601)
+
+evaluation_principles:
+  - name: functional_completeness
+    description: Subject/Scene/Style 입력부터 이미지 생성·다운로드까지 전체 흐름 동작
+    weight: 0.3
+  - name: design_quality
+    description: Whisk 수준의 SaaS 제품급 UI/UX 품질
+    weight: 0.25
+  - name: batch_generation
+    description: 여러 조합 동시 입력 및 각각 이미지 생성 기능 동작
+    weight: 0.2
+  - name: prompt_visibility
+    description: 생성된 이미지 클릭 시 프롬프트 확인 가능
+    weight: 0.1
+  - name: history_persistence
+    description: 생성 기록이 DB에 저장되고 조회 가능
+    weight: 0.15
+
+exit_conditions:
+  - name: all_criteria_met
+    description: 모든 acceptance criteria가 충족됨
+    criteria: 9개 acceptance criteria 전부 통과
+  - name: deployment_live
+    description: Vercel에 배포되어 접속 가능
+    criteria: 퍼블릭 URL로 접속하여 이미지 생성 성공
+  - name: design_approved
+    description: SaaS 제품급 디자인 달성
+    criteria: Whisk과 비교하여 제품급 수준의 UI/UX 확인
+
+metadata:
+  version: "1.0.0"
+  timestamp: "2026-03-18T08:45:00+09:00"
+  ambiguity_score: 0.12
+  source: socratic_interview_plugin_fallback
